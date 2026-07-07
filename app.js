@@ -145,4 +145,116 @@
     });
   });
 
+  /* ----------------------------------------------------------
+     7. LIGHTBOX — ampliar imagen al hacer clic/touch
+  ---------------------------------------------------------- */
+  var lightbox     = null;
+  var imgWrap      = null;
+  var lightboxImg  = null;
+  var isAnimating  = false;
+
+  function buildLightbox() {
+    lightbox = document.createElement('div');
+    lightbox.className = 'lightbox';
+    lightbox.setAttribute('role', 'dialog');
+    lightbox.setAttribute('aria-modal', 'true');
+    lightbox.setAttribute('aria-label', 'Vista ampliada de imagen');
+
+    imgWrap = document.createElement('div');
+    imgWrap.className = 'lightbox-img-wrap';
+
+    lightboxImg = document.createElement('img');
+    lightboxImg.className = 'lightbox-img';
+    lightboxImg.setAttribute('alt', '');
+
+    var closeBtn = document.createElement('button');
+    closeBtn.className = 'lightbox-close';
+    closeBtn.setAttribute('aria-label', 'Cerrar imagen');
+    closeBtn.innerHTML = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="1" y1="1" x2="13" y2="13"/><line x1="13" y1="1" x2="1" y2="13"/></svg>';
+    closeBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      closeLightbox();
+    });
+
+    imgWrap.appendChild(lightboxImg);
+    imgWrap.appendChild(closeBtn);
+    lightbox.appendChild(imgWrap);
+    document.body.appendChild(lightbox);
+
+    // Cerrar al clicar el fondo (fuera del wrap)
+    lightbox.addEventListener('click', function (e) {
+      if (!imgWrap.contains(e.target)) {
+        closeLightbox();
+      }
+    });
+
+    // Evitar propagación al hacer clic sobre la imagen
+    imgWrap.addEventListener('click', function (e) {
+      e.stopPropagation();
+    });
+  }
+
+  function openLightbox(src, alt) {
+    if (!lightbox) buildLightbox();
+    if (isAnimating) return;
+    isAnimating = true;
+
+    lightboxImg.setAttribute('src', src);
+    lightboxImg.setAttribute('alt', alt || 'Imagen ampliada');
+    lightbox.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+
+    // Doble rAF para que el navegador aplique el estado inicial antes de la transición
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        lightbox.classList.add('open');
+        isAnimating = false;
+      });
+    });
+  }
+
+  function closeLightbox() {
+    if (!lightbox || isAnimating) return;
+    isAnimating = true;
+
+    lightbox.classList.remove('open');
+
+    // Esperar a que termine la transición CSS
+    lightbox.addEventListener('transitionend', function handler() {
+      lightbox.style.display = 'none';
+      lightboxImg.setAttribute('src', '');
+      document.body.style.overflow = '';
+      isAnimating = false;
+      lightbox.removeEventListener('transitionend', handler);
+    }, { once: true });
+  }
+
+  // Cerrar con Escape
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && lightbox && lightbox.classList.contains('open')) {
+      closeLightbox();
+    }
+  });
+
+  // Asignar evento a cada item de la galería
+  var galleryItems = document.querySelectorAll('.gallery-item');
+  galleryItems.forEach(function (item) {
+    var img = item.querySelector('img');
+    if (!img) return;
+
+    item.addEventListener('click', function () {
+      openLightbox(img.src, img.getAttribute('alt'));
+    });
+
+    // Accesibilidad: activar con Enter/Space si el item tiene foco
+    item.setAttribute('tabindex', '0');
+    item.setAttribute('role', 'button');
+    item.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openLightbox(img.src, img.getAttribute('alt'));
+      }
+    });
+  });
+
 }());
