@@ -236,25 +236,78 @@
     }
   });
 
-  // Asignar evento a cada item de la galería
-  var galleryItems = document.querySelectorAll('.gallery-item');
-  galleryItems.forEach(function (item) {
-    var img = item.querySelector('img');
-    if (!img) return;
+  function bindGalleryItemEvents() {
+    var galleryItems = document.querySelectorAll('.gallery-item');
+    galleryItems.forEach(function (item) {
+      var img = item.querySelector('img');
+      if (!img) return;
 
-    item.addEventListener('click', function () {
-      openLightbox(img.src, img.getAttribute('alt'));
-    });
-
-    // Accesibilidad: activar con Enter/Space si el item tiene foco
-    item.setAttribute('tabindex', '0');
-    item.setAttribute('role', 'button');
-    item.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
+      item.addEventListener('click', function () {
         openLightbox(img.src, img.getAttribute('alt'));
-      }
+      });
+
+      // Accesibilidad: activar con Enter/Space si el item tiene foco
+      item.setAttribute('tabindex', '0');
+      item.setAttribute('role', 'button');
+      item.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openLightbox(img.src, img.getAttribute('alt'));
+        }
+      });
     });
-  });
+  }
+
+  bindGalleryItemEvents();
+
+  /* ----------------------------------------------------------
+      8. GALERÍA — manifiesto de imágenes (con fallback a las imágenes
+        estáticas si el manifiesto no responde o no hay imágenes)
+  ---------------------------------------------------------- */
+  function escapeHtml(value) {
+    var div = document.createElement('div');
+    div.textContent = value || '';
+    return div.innerHTML;
+  }
+
+  function renderGalleryImages(images, manifestUrl) {
+    var grid = document.getElementById('galleryGrid');
+    if (!grid || !images.length) return;
+
+    grid.innerHTML = images.map(function (image) {
+      var imageUrl = new URL(image.image, manifestUrl).href;
+      var alt = escapeHtml(image.alt || 'Trabajo de tatuaje — Inmortal Tatuaje');
+      return (
+        '<div class="gallery-item">' +
+          '<img src="' + escapeHtml(imageUrl) + '" alt="' + alt + '" loading="lazy" />' +
+          '<div class="gallery-overlay"><span>Ver trabajo</span></div>' +
+        '</div>'
+      );
+    }).join('');
+
+    bindGalleryItemEvents();
+
+    var note = document.getElementById('galleryNote');
+    if (note) note.textContent = 'Trabajos recientes de Inmortal Tatuaje.';
+  }
+
+  function loadGalleryManifest() {
+    var meta = document.querySelector('meta[name="gallery-manifest-url"]');
+    var manifestUrl = meta && meta.content;
+    if (!manifestUrl) return;
+
+    fetch(manifestUrl)
+      .then(function (response) {
+        if (!response.ok) throw new Error('Feed request failed: ' + response.status);
+        return response.json();
+      })
+      .then(function (data) {
+        renderGalleryImages(data.images || [], manifestUrl);
+      })
+      .catch(function () {
+      });
+  }
+
+  loadGalleryManifest();
 
 }());

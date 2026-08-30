@@ -7,6 +7,7 @@
   <meta property="og:title" content="Inmortal Tatuaje" />
   <meta property="og:description" content="Arte eterno en tu piel. Tatuajes personalizados en Coyoacán, CDMX." />
   <meta property="og:type" content="website" />
+  <meta name="gallery-manifest-url" content="" />
   <title>Inmortal Tatuaje — Coyoacán, CDMX</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -168,7 +169,8 @@
           <div class="ornament-divider"><span>✦ &nbsp; ✦ &nbsp; ✦</span></div>
         </header>
 
-        <div class="gallery-grid">
+        <div class="gallery-grid" id="galleryGrid">
+          <!-- Fallback items shown until the Instagram feed loads (see app.js) -->
           <div class="gallery-item">
             <img src="https://picsum.photos/seed/inmortal01/600/600" alt="Trabajo de tatuaje — Inmortal Tatuaje" loading="lazy" />
             <div class="gallery-overlay"><span>Ver trabajo</span></div>
@@ -195,9 +197,10 @@
           </div>
         </div>
 
-        <p class="gallery-note">* Imágenes de referencia. Próximamente: portafolio real del estudio.</p>
+        <p class="gallery-note" id="galleryNote">* Imágenes de referencia. Próximamente: portafolio real del estudio.</p>
       </div>
     </section>
+
 
     <!-- ==================== HORARIOS ==================== -->
     <section id="horarios" class="section">
