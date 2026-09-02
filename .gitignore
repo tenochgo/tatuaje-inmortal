@@ -219,3 +219,7 @@ __marimo__/
 
 # Bicep build output
 infra/**/*.json.bak
+
+# Local gallery assets are uploaded separately.
+*.jpg
+*.jpeg

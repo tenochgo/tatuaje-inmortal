@@ -1,0 +1,16 @@
+{
+  "images": [
+    { "image": "tattoo-01.jpg", "alt": "Tatuaje realizado en Inmortal Tatuaje — pieza 1" },
+    { "image": "tattoo-02.jpg", "alt": "Tatuaje realizado en Inmortal Tatuaje — pieza 2" },
+    { "image": "tattoo-03.jpg", "alt": "Tatuaje realizado en Inmortal Tatuaje — pieza 3" },
+    { "image": "tattoo-04.jpg", "alt": "Tatuaje realizado en Inmortal Tatuaje — pieza 4" },
+    { "image": "tattoo-05.jpg", "alt": "Tatuaje realizado en Inmortal Tatuaje — pieza 5" },
+    { "image": "tattoo-06.jpg", "alt": "Tatuaje realizado en Inmortal Tatuaje — pieza 6" },
+    { "image": "tattoo-07.jpg", "alt": "Tatuaje realizado en Inmortal Tatuaje — pieza 7" },
+    { "image": "tattoo-08.jpg", "alt": "Tatuaje realizado en Inmortal Tatuaje — pieza 8" },
+    { "image": "tattoo-09.jpg", "alt": "Tatuaje realizado en Inmortal Tatuaje — pieza 9" },
+    { "image": "tattoo-10.jpg", "alt": "Tatuaje realizado en Inmortal Tatuaje — pieza 10" },
+    { "image": "tattoo-11.jpg", "alt": "Tatuaje realizado en Inmortal Tatuaje — pieza 11" },
+    { "image": "tattoo-12.jpg", "alt": "Tatuaje realizado en Inmortal Tatuaje — pieza 12" }
+  ]
+}

@@ -7,8 +7,12 @@ param namePrefix string = 'inmortaltat'
 @description('Name of the public container that holds portfolio images and gallery.json.')
 param galleryContainerName string = 'tattoo-gallery'
 
+@description('Custom domain(s) serving the site (e.g. via Cloudflare), needed so Blob Storage CORS allows them. Leave empty if none yet.')
+param customDomains array = []
+
 var uniqueSuffix = uniqueString(resourceGroup().id)
-var storageAccountName = toLower('${namePrefix}st${uniqueSuffix}')
+// Storage account names must be 3-24 lowercase alphanumeric chars, so the prefix is truncated.
+var storageAccountName = toLower('${take(namePrefix, 8)}st${uniqueSuffix}')
 var staticWebAppName = '${namePrefix}-swa-${uniqueSuffix}'
 
 module staticWebApp 'modules/staticwebapp.bicep' = {
@@ -24,9 +28,9 @@ module storage 'modules/storage.bicep' = {
   params: {
     name: storageAccountName
     location: location
-    corsAllowedOrigins: [
+    corsAllowedOrigins: concat([
       'https://${staticWebApp.outputs.defaultHostname}'
-    ]
+    ], customDomains)
     galleryContainerName: galleryContainerName
   }
 }

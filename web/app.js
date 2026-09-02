@@ -2,8 +2,8 @@
 
 /* ============================================================
    INMORTAL TATUAJE — app.js
-   Vanilla JS: navbar scroll, menú hamburguesa, highlight de
-   horario del día actual, fade-in de secciones al scroll.
+  Vanilla JS: navbar scroll, menú hamburguesa, fade-in de
+  secciones al scroll y galería dinámica.
    ============================================================ */
 
 (function () {
@@ -82,24 +82,7 @@
   });
 
   /* ----------------------------------------------------------
-     4. HIGHLIGHT DEL DÍA ACTUAL EN HORARIOS
-  ---------------------------------------------------------- */
-  var dayNames = [
-    'Domingo', 'Lunes', 'Martes', 'Miércoles',
-    'Jueves', 'Viernes', 'Sábado'
-  ];
-  var todayName = dayNames[new Date().getDay()];
-
-  var scheduleRows = document.querySelectorAll('.schedule-row');
-  scheduleRows.forEach(function (row) {
-    var dayEl = row.querySelector('.schedule-day');
-    if (dayEl && dayEl.textContent.trim() === todayName) {
-      row.classList.add('today');
-    }
-  });
-
-  /* ----------------------------------------------------------
-     5. FADE-IN DE SECCIONES AL SCROLL (IntersectionObserver)
+     4. FADE-IN DE SECCIONES AL SCROLL (IntersectionObserver)
   ---------------------------------------------------------- */
   var sections = document.querySelectorAll('.section');
 
@@ -125,7 +108,7 @@
   }
 
   /* ----------------------------------------------------------
-     6. SMOOTH SCROLL PARA NAVEGADORES SIN SOPORTE NATIVO
+      5. SMOOTH SCROLL PARA NAVEGADORES SIN SOPORTE NATIVO
         (fallback básico — los modernos usan scroll-behavior:smooth en CSS)
   ---------------------------------------------------------- */
   var anchorLinks = document.querySelectorAll('a[href^="#"]');
@@ -146,7 +129,7 @@
   });
 
   /* ----------------------------------------------------------
-     7. LIGHTBOX — ampliar imagen al hacer clic/touch
+      6. LIGHTBOX — ampliar imagen al hacer clic/touch
   ---------------------------------------------------------- */
   var lightbox     = null;
   var imgWrap      = null;
@@ -261,9 +244,44 @@
   bindGalleryItemEvents();
 
   /* ----------------------------------------------------------
-      8. GALERÍA — manifiesto de imágenes (con fallback a las imágenes
+      7. GALERÍA — manifiesto de imágenes (con fallback a las imágenes
         estáticas si el manifiesto no responde o no hay imágenes)
   ---------------------------------------------------------- */
+  var GALLERY_PAGE_SIZE = 6;
+
+  function shuffleArray(array) {
+    var shuffled = array.slice();
+    for (var i = shuffled.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = shuffled[i];
+      shuffled[i] = shuffled[j];
+      shuffled[j] = temp;
+    }
+    return shuffled;
+  }
+
+  // Muestra solo los primeros GALLERY_PAGE_SIZE elementos; "Ver más" revela el resto.
+  function applyGalleryPagination() {
+    var grid = document.getElementById('galleryGrid');
+    var showMoreBtn = document.getElementById('galleryShowMore');
+    if (!grid || !showMoreBtn) return;
+
+    var items = Array.prototype.slice.call(grid.children);
+    items.forEach(function (item, index) {
+      item.hidden = index >= GALLERY_PAGE_SIZE;
+    });
+
+    if (items.length > GALLERY_PAGE_SIZE) {
+      showMoreBtn.hidden = false;
+      showMoreBtn.onclick = function () {
+        items.forEach(function (item) { item.hidden = false; });
+        showMoreBtn.hidden = true;
+      };
+    } else {
+      showMoreBtn.hidden = true;
+    }
+  }
+
   function escapeHtml(value) {
     var div = document.createElement('div');
     div.textContent = value || '';
@@ -274,7 +292,7 @@
     var grid = document.getElementById('galleryGrid');
     if (!grid || !images.length) return;
 
-    grid.innerHTML = images.map(function (image) {
+    grid.innerHTML = shuffleArray(images).map(function (image) {
       var imageUrl = new URL(image.image, manifestUrl).href;
       var alt = escapeHtml(image.alt || 'Trabajo de tatuaje — Inmortal Tatuaje');
       return (
@@ -286,28 +304,37 @@
     }).join('');
 
     bindGalleryItemEvents();
+    applyGalleryPagination();
 
     var note = document.getElementById('galleryNote');
     if (note) note.textContent = 'Trabajos recientes de Inmortal Tatuaje.';
   }
 
   function loadGalleryManifest() {
+    var isLocalDev = ['localhost', '127.0.0.1', ''].indexOf(window.location.hostname) !== -1;
     var meta = document.querySelector('meta[name="gallery-manifest-url"]');
-    var manifestUrl = meta && meta.content;
+    // Local dev serves the same gallery/ folder (symlinked into web/) instead of Blob Storage.
+    var manifestUrl = isLocalDev ? 'gallery/gallery.json' : (meta && meta.content);
     if (!manifestUrl) return;
 
-    fetch(manifestUrl)
+    // Resolve to an absolute URL so relative image paths can be resolved against it below.
+    var absoluteManifestUrl = new URL(manifestUrl, window.location.href).href;
+
+    fetch(absoluteManifestUrl)
       .then(function (response) {
         if (!response.ok) throw new Error('Feed request failed: ' + response.status);
         return response.json();
       })
       .then(function (data) {
-        renderGalleryImages(data.images || [], manifestUrl);
+        renderGalleryImages(data.images || [], absoluteManifestUrl);
       })
       .catch(function () {
       });
   }
 
   loadGalleryManifest();
+
+  // Aplica la paginación también a la galería estática de respaldo (mientras carga el manifiesto).
+  applyGalleryPagination();
 
 }());

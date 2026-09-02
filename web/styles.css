@@ -493,6 +493,12 @@ ul { list-style: none; }
   color: var(--text-primary);
 }
 
+.gallery-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.75rem;
+}
+
 .gallery-note {
   text-align: center;
   margin-top: 1.5rem;
@@ -501,65 +507,33 @@ ul { list-style: none; }
   font-style: italic;
 }
 
-/* === SCHEDULE === */
-.schedule {
+/* === APPOINTMENTS === */
+.appointment-panel {
   background-color: var(--bg-card);
   border: 1px solid var(--border-card);
   border-radius: var(--radius);
-  overflow: hidden;
-  margin-bottom: 1.5rem;
-}
-
-.schedule-row {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  padding: 1rem 1.4rem;
-  border-bottom: 1px solid var(--border-faint);
-  transition: background-color var(--ease);
-}
-.schedule-row:last-child { border-bottom: none; }
-.schedule-row:hover { background-color: var(--bg-elevated); }
-
-/* Today highlight — applied by JS */
-.schedule-row.today {
-  border-left: 3px solid var(--accent-gold);
-  padding-left: calc(1.4rem - 3px);
-  background-color: rgba(201, 169, 110, 0.06);
-}
-.schedule-row.today .schedule-day { color: var(--accent-gold); }
-
-.schedule-day {
-  font-family: var(--font-head);
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  min-width: 120px;
-  letter-spacing: 0.04em;
-}
-
-.schedule-sep {
-  color: var(--accent-gold);
-  opacity: 0.4;
-  margin: 0 1rem;
-  font-size: 0.85rem;
-}
-
-.schedule-time {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-}
-.schedule-time.closed {
-  color: var(--accent-red);
-  font-weight: 600;
-}
-
-.schedule-closed .schedule-day { color: var(--text-muted); }
-
-.schedule-note {
+  padding: 2.25rem 1.5rem;
   text-align: center;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  font-style: italic;
+}
+
+.appointment-title {
+  font-family: var(--font-head);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--accent-gold);
+  letter-spacing: 0.05em;
+  margin-bottom: 0.8rem;
+}
+
+.appointment-text {
+  max-width: 500px;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.75;
+  margin-bottom: 1.75rem;
 }
 
 /* === LOCATION === */
@@ -610,6 +584,7 @@ ul { list-style: none; }
 }
 
 .map-container {
+  position: relative;
   flex: 1;
   min-height: 280px;
   border-radius: var(--radius);
@@ -618,6 +593,13 @@ ul { list-style: none; }
 }
 @media (min-width: 768px) {
   .map-container { min-height: 360px; }
+}
+.map-container iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 /* === CONTACT === */
@@ -660,17 +642,17 @@ ul { list-style: none; }
   flex-shrink: 0;
 }
 
-.btn-whatsapp {
-  background-color: #075e54;
-  color: #ffffff;
-  border-color: #075e54;
+.btn-profile {
+  background-color: transparent;
+  color: var(--accent-gold);
+  border-color: var(--border-strong);
 }
-.btn-whatsapp:hover,
-.btn-whatsapp:focus-visible {
-  background-color: #128c7e;
-  border-color: #128c7e;
+.btn-profile:hover,
+.btn-profile:focus-visible {
+  background-color: var(--accent-gold);
+  color: var(--bg-primary);
+  border-color: var(--accent-gold);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(7, 94, 84, 0.45);
 }
 
 .btn-instagram {
